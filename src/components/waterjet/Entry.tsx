@@ -152,6 +152,11 @@ export default function EntryPage({ date, onDateChange }: { date: string; onDate
         return (
           <section key={bi}>
             <h3>Report {bi + 1} · {b.rows.length} lots · {dmy(b.date ?? date)}</h3>
+            <button type="button" className="btn plain" disabled={!!busy} aria-label={`Delete added report ${bi + 1}`} onClick={() => {
+              if (!confirm(`Delete added report ${bi + 1} and its ${b.rows.length} row(s)? This only removes unsaved entries.`)) return;
+              setBlocks((all) => all.filter((_, i) => i !== bi));
+              setMsg("Added report deleted. Saved production records were not changed.");
+            }}>Delete added report / રિપોર્ટ કાઢો</button>
             <div className="grid head"><span>Lot<br />લોટ</span><span>M/c<br />મશીન</span><span>Grey Mtr<br />મીટર</span><span>Quality<br />ક્વોલિટી</span><span>Defect (TP)<br />ડિફેક્ટ</span><span>Grade<br />ગ્રેડ</span><span /></div>
             {b.rows.map((r, ri) => (
               <div className={"grid" + (r.doubtful ? " doubt" : "")} key={ri}>
