@@ -28,7 +28,7 @@ export async function pdfFile(tables: Table[]): Promise<File> {
     doc.text(`Waterjet Production: ${t.title}`, 14, 14);
     autoTable(doc, { startY: 20, head: [t.head], body: t.body, foot: [t.foot], showFoot: "lastPage", horizontalPageBreak: true, horizontalPageBreakRepeat: 0 });
   });
-  return new File([doc.output("blob")], fileName(tables, "pdf"), { type: "application/pdf" });
+  return new File([new Uint8Array(doc.output("arraybuffer"))], fileName(tables, "pdf"), { type: "application/pdf" });
 }
 
 export function download(file: File) {

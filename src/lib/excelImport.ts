@@ -10,7 +10,7 @@ const isoDate = (v: unknown): string | null => {
   return /^\d{4}-\d{2}-\d{2}$/.test(iso) && !isNaN(+d) && d.toISOString().startsWith(iso) ? iso : null;
 };
 
-export async function readExcel(data: Blob): Promise<Block[]> {
+export async function readExcel(data: Pick<Blob, "arrayBuffer">): Promise<Block[]> {
   const ExcelJS = (await import("exceljs")).default;
   const wb = new ExcelJS.Workbook();
   try { await wb.xlsx.load(await data.arrayBuffer()); }

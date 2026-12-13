@@ -3,15 +3,15 @@
     "capability": "code",
     "source": "React/Vite application",
     "outcome": "migrate",
-    "status": "in_progress",
-    "next_action": "Port entry, reports, staff screens to TanStack"
+    "status": "ported",
+    "next_action": "Signed-in screens await user sign-in; public screens checked in Chromium"
   },
   {
     "capability": "schema",
     "source": "profiles and production_entries migrations",
     "outcome": "migrate",
-    "status": "in_progress",
-    "next_action": "Create protected Cloud schema and separate roles"
+    "status": "applied",
+    "next_action": "Verify authenticated CRUD and role boundaries after user signs in"
   },
   {
     "capability": "records",
@@ -31,29 +31,29 @@
     "capability": "authorization",
     "source": "Owner/supervisor/operator/pending RLS",
     "outcome": "preserve",
-    "status": "in_progress",
-    "next_action": "Recreate server-enforced permissions"
+    "status": "partially_verified",
+    "next_action": "Signed-out entry/reports/users blocked; signed-in role checks await account access"
   },
   {
     "capability": "uploaded file bytes",
     "source": "Local photo preprocessing, no persistent file store",
     "outcome": "preserve",
-    "status": "in_progress",
-    "next_action": "Verify photo upload and rotation"
+    "status": "ported_unverified",
+    "next_action": "Sign in and upload a register photo to verify preprocessing and rotation"
   },
   {
     "capability": "external providers",
     "source": "Lovable AI photo reading",
     "outcome": "preserve",
-    "status": "in_progress",
-    "next_action": "Port using Gateway SDK"
+    "status": "ported_unverified",
+    "next_action": "Lovable AI enabled; authenticated live photo reading awaits sign-in"
   },
   {
     "capability": "public endpoints",
     "source": "manage-users setup/status; extract-register authenticated",
     "outcome": "migrate",
-    "status": "in_progress",
-    "next_action": "Replace internal invocation paths"
+    "status": "ported",
+    "next_action": "Internal source functions migrated to authenticated app server functions; no external callers detected"
   },
   {
     "capability": "callbacks",
@@ -80,8 +80,8 @@
     "capability": "secrets",
     "source": "Gateway managed credential only; source database credentials replaced",
     "outcome": "migrate",
-    "status": "in_progress",
-    "next_action": "Verify Gateway setup"
+    "status": "configured",
+    "next_action": "Verify managed Gateway credential with authenticated photo read"
   },
   {
     "capability": "cutover",
@@ -94,7 +94,7 @@
     "capability": "verification",
     "source": "Logic tests, CRUD, exports, photo reading, roles",
     "outcome": "verify",
-    "status": "in_progress",
-    "next_action": "Run tests and browser checks"
+    "status": "partially_verified",
+    "next_action": "10 tests pass; public account screens and signed-out guards pass; CRUD, live AI, invitations, original-user verification and browser downloads await sign-in. Test-account creation was declined."
   }
 ]
