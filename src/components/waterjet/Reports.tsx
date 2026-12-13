@@ -5,7 +5,7 @@ import { download, excelFile, pdfFile, share } from "@/lib/export";
 import EditLot from "./EditLot";
 import { buildReports, monthReport } from "@/lib/reports";
 
-import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useSuspenseQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { productionQuery, type SavedEntry } from "@/lib/production";
 
 const GU: Record<string, string> = { "Day wise": "દિવસ મુજબ", "Machine wise": "મશીન મુજબ", "Quality wise": "ક્વોલિટી મુજબ",
@@ -20,11 +20,20 @@ export default function Reports({ date, role, uid, from, to, tab, change }: { da
  const {data:{rows,month}}=useSuspenseQuery(productionQuery(date,from,to));
  const loading=false;
  const refresh=()=>queryClient.invalidateQueries({queryKey:["production"]});
-  async function remove(r: Saved) {
-    if (!confirm(`Delete lot ${r.lot_no}?`)) return;
-    const { error } = await supabase.from("production_entries").delete().eq("id", r.id);
-    if (error) setMsg(error.message); else refresh();
-  }
+ const deletion=useMutation({
+  mutationFn:async(r:Saved)=>{
+   if(role!=="owner")throw new Error("Only the Owner can delete saved records.");
+   const {data,error}=await supabase.from("production_entries").delete().eq("id",r.id).select("id");
+   if(error)throw new Error("Could not delete this record. Please try again.");
+   if(!data?.length)throw new Error("This record was not deleted. It may already be removed or you may not have permission.");
+  },
+  onSuccess:async(_,r)=>{setMsg(`Lot ${r.lot_no} deleted.`);await refresh();},
+  onError:(error)=>setMsg(error.message),
+ });
+ function remove(r:Saved){
+  if(!confirm(`Delete saved lot ${r.lot_no} for ${dmy(r.production_date)}? This cannot be undone.`))return;
+  setMsg("");deletion.mutate(r);
+ }
 
   const tables = [...buildReports(rows, from, to), monthReport(month, date)];
   const table = tables.find((t) => t.name === tab)!;
@@ -42,7 +51,8 @@ export default function Reports({ date, role, uid, from, to, tab, change }: { da
       <div className="actions wrap">
         {tables.map((t) => <button key={t.name} className={"btn" + (t.name === tab ? "" : " plain")} onClick={() => change({tab:t.name})}>{t.name}<small>{GU[t.name]}</small></button>)}
       </div>
-      {msg && <p className="info">{msg}</p>}
+      {msg && <p className="info" role="status">{msg}</p>}
+      {register && <p className="info">{role === "owner" ? "Use Delete beside a lot to remove a saved production record. You will be asked to confirm." : "Only the Owner can delete saved production records."}</p>}
       {!loading && (
         <div className="stats">
           <div><b>{Math.round(rows.reduce((s, r) => s + Number(r.gray_meters), 0) * 100) / 100}</b>Meters / મીટર</div>
@@ -62,7 +72,7 @@ export default function Reports({ date, role, uid, from, to, tab, change }: { da
                 <tr key={i}>{line.map((c, j) => <td key={j} style={bars && j === 2 ? { background: `linear-gradient(90deg, var(--report-bar) ${(Number(c) / max) * 100}%, transparent 0)` } : undefined}>{c}</td>)}
                   {register && <td className="nowrap">
                     {rows[i] && canEdit(rows[i]) && <button aria-label="Edit" onClick={() => setEditing(rows[i] ?? null)}>✏️</button>}
-                    {role === "owner" && <button aria-label="Delete" onClick={() => rows[i] && remove(rows[i])}>🗑</button>}
+                    {role === "owner" && rows[i] && <button type="button" aria-label={`Delete lot ${rows[i].lot_no}`} disabled={deletion.isPending} onClick={() => rows[i] && remove(rows[i])}>🗑 Delete / કાઢો</button>}
                   </td>}</tr>
               ))}</tbody>
               <tfoot><tr>{table.foot.map((c, j) => <th key={j}>{c}</th>)}{register && <th />}</tr></tfoot>
