@@ -1,4 +1,4 @@
-import { dmy, Entry, summarise } from "./logic";
+import { dmy, Entry, summarise, splitDefect } from "./logic";
 
 export type Table = { name: string; title: string; head: string[]; body: (string | number)[][]; foot: (string | number)[] };
 
@@ -6,6 +6,7 @@ const round = (n: number) => Math.round(n * 100) / 100;
 const sum = (list: Entry[]) => round(list.reduce((s, e) => s + Number(e.gray_meters), 0));
 
 export function buildReports(entries: Entry[], from: string, to: string): Table[] {
+  entries = entries.map(e => ({ ...e, ...splitDefect(e.quality, e.defect) }));
   const period = `${dmy(from)} to ${dmy(to)}`;
   const simple = (name: string, by: "day" | "machine" | "quality", label: string): Table => ({
     name, title: `${name} (${period})`, head: [label, "Lots", "Grey Mtr", "TP Mtr"],
@@ -62,6 +63,7 @@ export function mtdRanges(date: string) {
 
 /** `entries` must cover both ranges. */
 export function monthReport(entries: Entry[], date: string): Table {
+  entries = entries.map(e => ({ ...e, ...splitDefect(e.quality, e.defect) }));
   const r = mtdRanges(date);
   const within = (a: string, b: string) => entries.filter((e) => e.production_date >= a && e.production_date <= b);
   const now = within(r.from, r.to), before = within(r.prevFrom, r.prevTo);

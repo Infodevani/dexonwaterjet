@@ -78,7 +78,7 @@ export function problems(blocks: Block[], date = today()): string[] {
     seen.add(lotKey(r.day, r.lot_no));
     if (!r.machine_no || r.machine_no < 1 || !Number.isInteger(r.machine_no)) out.push(`${id}: check machine number`);
     if (!r.gray_meters || r.gray_meters <= 0) out.push(`${id}: check meters`);
-    if (!r.quality) out.push(`${id}: quality missing`);
+    if (!splitDefect(r.quality, r.defect).quality) out.push(`${id}: quality missing (TP is a defect)`);
   });
   return out;
 }

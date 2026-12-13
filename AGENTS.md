@@ -35,3 +35,4 @@ use the editor.
 - Use protected public.user_roles for staff permissions and RLS for production access; never place roles on profiles or client storage.
 - Preserve the original Gateway photo model and register-reading prompt through the typed SDK, with server-side caller checks.
 - Replace synthetic name/PIN identities with verified email accounts; preserve original user mappings only after a supplied export can be matched unambiguously.
+- Require explicit date confirmation in the entry screen and normalize TP out of quality on manual entry, correction, saving and reporting; this keeps imports and edits consistent.

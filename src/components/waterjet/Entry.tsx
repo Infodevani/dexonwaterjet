@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toJpeg } from "@/lib/image";
-import { Block, blankRow, blockTotal, cleanBlocks, dmy, mergeBlocks, problems, Row, finYear, lotKey } from "@/lib/logic";
+import { Block, blankRow, blockTotal, cleanBlocks, dmy, mergeBlocks, problems, Row, finYear, lotKey, splitDefect } from "@/lib/logic";
 import { readExcel, template } from "@/lib/excelImport";
 import { download } from "@/lib/export";
 
@@ -11,10 +11,12 @@ import { extractRegister } from "@/lib/waterjet.functions";
 
 type Photo = { id: number; file: File; turns: number; url: string; read: boolean };
 
-export default function EntryPage({ date }: { date: string }) {
+export default function EntryPage({ date, onDateChange }: { date: string; onDateChange: (date: string) => void }) {
   const queryClient = useQueryClient();
   const extract = useServerFn(extractRegister);
   const extraction = useMutation({ mutationFn: extract });
+  const [confirmedDate, setConfirmedDate] = useState("");
+  const [selectedDate, setSelectedDate] = useState("");
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [busy, setBusy] = useState("");
@@ -68,6 +70,7 @@ export default function EntryPage({ date }: { date: string }) {
     setBlocks((all) => all.map((b, i) => (i === bi ? { ...b, rows: fn(b.rows) } : b)));
 
   async function save() {
+    if (confirmedDate !== date) return setMsg("Choose the production date before saving.");
     const issues = problems(blocks, date);
     if (issues.length) return setMsg(issues.slice(0, 6).join("; "));
     const rows = blocks.flatMap((b) => b.rows);
@@ -89,7 +92,7 @@ export default function EntryPage({ date }: { date: string }) {
       const list = saved.slice(0, 5).join(", ");
       if (!confirm(`${saved.length} lot(s) already saved (${list}). Replace them?`)) return setBusy("");
     }
-    const records = blocks.flatMap((b) => b.rows.map(({ doubtful: _, ...r }) => ({ ...r, machine_no: r.machine_no!, gray_meters: r.gray_meters!, production_date: b.date ?? date })));
+    const records = blocks.flatMap((b) => b.rows.map(({ doubtful: _, ...r }) => ({ ...r, ...splitDefect(r.quality, r.defect), machine_no: r.machine_no!, gray_meters: r.gray_meters!, production_date: b.date ?? date })));
     const { error } = await supabase.from("production_entries").upsert(records, { onConflict: "fy,lot_no" });
     setBusy("");
     if (error) return setMsg(/row-level security/i.test(error.message) ? "Some lots were saved earlier or by another user. Ask the supervisor to correct them." : error.message);
@@ -98,8 +101,19 @@ export default function EntryPage({ date }: { date: string }) {
     setMsg(`Saved ${rows.length} lots.`);
   }
 
+  if (confirmedDate !== date) return (
+    <form className="card stack" onSubmit={(e) => { e.preventDefault(); if (!selectedDate) return; onDateChange(selectedDate); setConfirmedDate(selectedDate); }}>
+      <h3>Which date is this production for?</h3>
+      <p>Select the actual production date before adding photos, importing Excel, or entering lots.</p>
+      <label>Production date / ઉત્પાદન તારીખ<input type="date" required value={selectedDate} onChange={e => setSelectedDate(e.target.value)} /></label>
+      <button className="btn accent" disabled={!selectedDate}>Continue to entry</button>
+    </form>
+  );
+
   return (
     <>
+      <div className="info"><b>Production date: {dmy(date)}</b> <button onClick={() => { setSelectedDate(date); setConfirmedDate(""); }}>Change production date</button></div>
+      <p className="info">Quality and Defect are separate. TP is a defect, not a quality.</p>
       <div className="actions">
         <label className="btn">📷 Take photo / ફોટો પાડો
           <input type="file" accept="image/*" capture="environment" hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
@@ -138,13 +152,13 @@ export default function EntryPage({ date }: { date: string }) {
         return (
           <section key={bi}>
             <h3>Report {bi + 1} · {b.rows.length} lots · {dmy(b.date ?? date)}</h3>
-            <div className="grid head"><span>Lot<br />લોટ</span><span>M/c<br />મશીન</span><span>Grey Mtr<br />મીટર</span><span>Quality<br />ક્વોલિટી</span><span>Defect<br />TP</span><span>Grade<br />ગ્રેડ</span><span /></div>
+            <div className="grid head"><span>Lot<br />લોટ</span><span>M/c<br />મશીન</span><span>Grey Mtr<br />મીટર</span><span>Quality<br />ક્વોલિટી</span><span>Defect (TP)<br />ડિફેક્ટ</span><span>Grade<br />ગ્રેડ</span><span /></div>
             {b.rows.map((r, ri) => (
               <div className={"grid" + (r.doubtful ? " doubt" : "")} key={ri}>
                 <input aria-label="Lot number" value={r.lot_no} inputMode="numeric" onChange={(e) => edit(bi, ri, { lot_no: e.target.value.trim() })} />
                 <input aria-label="Machine number" type="number" value={r.machine_no ?? ""} onChange={(e) => edit(bi, ri, { machine_no: e.target.value ? Number(e.target.value) : null })} />
                 <input aria-label="Grey meters" type="number" value={r.gray_meters ?? ""} onChange={(e) => edit(bi, ri, { gray_meters: e.target.value ? Number(e.target.value) : null })} />
-                <input aria-label="Quality" value={r.quality} onChange={(e) => edit(bi, ri, { quality: e.target.value })} />
+                <input aria-label="Quality" value={r.quality} onChange={(e) => edit(bi, ri, { ...splitDefect(e.target.value, r.defect) })} />
                 <select aria-label="Defect" value={r.defect} onChange={(e) => edit(bi, ri, { defect: e.target.value })}>
                   <option value="">-</option><option value="TP">TP</option>
                   {r.defect && r.defect !== "TP" && <option>{r.defect}</option>}

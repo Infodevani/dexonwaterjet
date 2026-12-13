@@ -20,5 +20,5 @@ function StaffLayout(){
  if(staff.role==='pending')return <main><p className="info">Your account is blocked. Please contact the Owner.</p><button onClick={logout}>Sign out</button></main>;
  return <><header><strong>💧 Waterjet Production</strong><label>Date / તારીખ <input type="date" value={date} onChange={e=>e.target.value&&navigate({search:prev=>({...prev,date:e.target.value})})}/></label><span>{staff.name} · {staff.role}</span><button onClick={logout}>Sign out</button></header>
  <nav><Link to="/entry" search={search} className={pathname==='/entry'?'on':''}>Entry / એન્ટ્રી</Link><Link to="/reports" search={search} className={pathname==='/reports'?'on':''}>Reports / રિપોર્ટ</Link>{staff.role==='owner'&&<Link to="/users" search={search} className={pathname==='/users'?'on':''}>Users / યુઝર</Link>}</nav>
- <main><div hidden={pathname!=='/entry'}><EntryPage key={staff.uid} date={date}/></div><Outlet/></main></>;
+ <main><div hidden={pathname!=='/entry'}><EntryPage key={staff.uid} date={date} onDateChange={value=>{navigate({search:prev=>({...prev,date:value})});}}/></div><Outlet/></main></>;
 }

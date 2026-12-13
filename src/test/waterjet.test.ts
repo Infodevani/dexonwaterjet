@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {blankRow,blockTotal,cleanBlocks,mergeBlocks,problems,summarise,type Entry} from '@/lib/logic';
+import {blankRow,blockTotal,cleanBlocks,mergeBlocks,problems,summarise,splitDefect,type Entry} from '@/lib/logic';
 import {buildReports,monthReport,mtdRanges} from '@/lib/reports';
 import {readExcel,template} from '@/lib/excelImport';
 import {excelFile,pdfFile} from '@/lib/export';
@@ -14,7 +14,13 @@ describe('Waterjet source rules',()=>{
   expect(blocks).toHaveLength(1);expect(blocks[0]?.rows).toHaveLength(17);expect(blockTotal(blocks[0]!)).toBe(3196);expect(blocks[0]?.written_total).toBe(3196);expect(problems(blocks)).toEqual([]);
  });
  it('carries ditto quality but never carries TP defects',()=>{const got=cleanBlocks({blocks:[{rows:[{quality:'Banglori'},{quality:'TP 11'},{quality:'11'},{quality:'Roto TP'},{quality:'',defect:'TP'}]}]});expect(got[0]?.rows.map(r=>[r.quality,r.defect])).toEqual([['Banglori',''],['Banglori','TP'],['Banglori',''],['Roto','TP'],['Roto','TP']]);});
- it('rejects invalid row values',()=>{expect(problems([{rows:[blankRow()],written_total:null}])).toHaveLength(4);});
+ it('moves manually typed TP into Defect and requires the actual quality',()=>{
+  expect(splitDefect('Roto TP')).toEqual({quality:'Roto',defect:'TP'});
+  const row={...blankRow(),lot_no:'1',machine_no:1,gray_meters:100,quality:'TP'};
+  expect(problems([{rows:[row],written_total:null}])).toEqual(['1: quality missing (TP is a defect)']);
+ });
+ it('never reports TP as a quality',()=>{const row={lot_no:'1',machine_no:1,gray_meters:100,quality:'Roto TP',defect:'',mark:'',production_date:'2026-12-13'};const tables=buildReports([row],'2026-12-13','2026-12-13');expect(tables.find(t=>t.name==='Quality wise')?.body).toEqual([['Roto',1,100,100]]);expect(tables.find(t=>t.name==='Register')?.body[0]?.slice(4,6)).toEqual(['Roto','TP']);});
+ it('rejects invalid row values' ,()=>{expect(problems([{rows:[blankRow()],written_total:null}])).toHaveLength(4);});
  it('restarts lot numbers in April but rejects same financial year duplicates',()=>{const row={...blankRow(),lot_no:'1',machine_no:1,gray_meters:1,quality:'Roto'};const blk=(date:string)=>({date,rows:[row],written_total:null});expect(problems([blk('2026-03-31'),blk('2026-04-01')])).toEqual([]);expect(problems([blk('2026-04-01'),blk('2027-03-31')])).toHaveLength(1);});
  const entry=(production_date:string,machine_no:number,gray_meters:number,quality:string):Entry=>({lot_no:'1',mark:'',defect:'',production_date,machine_no,gray_meters,quality});
  const list=[entry('2026-11-05',2,100,'Roto'),entry('2026-12-01',2,150,'Roto'),entry('2026-12-02',3,200,'Banglori'),entry('2026-11-20',2,999,'Banglori')];
