@@ -19,7 +19,20 @@ describe('Waterjet source rules',()=>{
   const row={...blankRow(),lot_no:'1',machine_no:1,gray_meters:100,quality:'TP'};
   expect(problems([{rows:[row],written_total:null}])).toEqual(['1: quality missing (TP is a defect)']);
  });
- it('never reports TP as a quality',()=>{const row={lot_no:'1',machine_no:1,gray_meters:100,quality:'Roto TP',defect:'',mark:'',production_date:'2026-12-13'};const tables=buildReports([row],'2026-12-13','2026-12-13');expect(tables.find(t=>t.name==='Quality wise')?.body).toEqual([['Roto',1,100,100]]);expect(tables.find(t=>t.name==='Register')?.body[0]?.slice(4,6)).toEqual(['Roto','TP']);});
+ it('never reports TP as a quality',()=>{const row={lot_no:'1',machine_no:1,gray_meters:100,quality:'Roto TP',defect:'',mark:'',production_date:'2026-12-13'};const tables=buildReports([row],'2026-12-13','2026-12-13');expect(tables.find(t=>t.name==='Quality wise')?.body).toEqual([['Roto',1,100]]);expect(tables.find(t=>t.name==='Register')?.body[0]?.slice(4,6)).toEqual(['Roto','TP']);});
+ it('includes TP meters once in the main quantity of every production summary',()=>{
+  const base={lot_no:'1',machine_no:1,gray_meters:100,quality:'Roto',defect:'TP',mark:'',production_date:'2026-12-13'};
+  const tables=buildReports([base,{...base,lot_no:'2',gray_meters:50,defect:''}],'2026-12-13','2026-12-13');
+  for(const name of ['Day wise','Machine wise','Quality wise']){
+   const table=tables.find(t=>t.name===name)!;
+   expect(table.head).toHaveLength(3);
+   expect(table.body[0]?.slice(1)).toEqual([2,150]);
+   expect(table.foot).toEqual(['TOTAL',2,150]);
+  }
+  const register=tables.find(t=>t.name==='Register')!;
+  expect(register.body[0]?.slice(3,6)).toEqual([100,'Roto','TP']);
+  expect(register.foot).toEqual(['TOTAL','2 lots','',150,'','','']);
+ });
  it('rejects invalid row values' ,()=>{expect(problems([{rows:[blankRow()],written_total:null}])).toHaveLength(4);});
  it('restarts lot numbers in April but rejects same financial year duplicates',()=>{const row={...blankRow(),lot_no:'1',machine_no:1,gray_meters:1,quality:'Roto'};const blk=(date:string)=>({date,rows:[row],written_total:null});expect(problems([blk('2026-03-31'),blk('2026-04-01')])).toEqual([]);expect(problems([blk('2026-04-01'),blk('2027-03-31')])).toHaveLength(1);});
  const entry=(production_date:string,machine_no:number,gray_meters:number,quality:string):Entry=>({lot_no:'1',mark:'',defect:'',production_date,machine_no,gray_meters,quality});

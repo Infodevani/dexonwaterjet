@@ -1,4 +1,5 @@
 # Migration tasks
+- [x] Include TP meters in the main report quantity without a separate TP Mtr column in production summaries.
 - [x] Add confirmed deletion for unsaved entry reports.
 - [x] Make saved-lot deletion visible in Register, retain owner-only access, and verify both deletion paths (saved deletion checked with simulated responses; no real records removed).
 - [x] Port production entry, all report views, staff management, photo AI, and file exports; retain and pass production-rule tests.

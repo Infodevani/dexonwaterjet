@@ -38,3 +38,4 @@ use the editor.
 - Require explicit date confirmation in the entry screen and normalize TP out of quality on manual entry, correction, saving and reporting; this keeps imports and edits consistent.
 - Change the date search param from the authenticated layout with an unscoped navigate and `to: '.'`; the layout's own navigate resolves to `/` and bounces through sign-in, wiping the entry draft.
 - Saved-lot deletion must use the selected row ID and verify returned deleted IDs before reporting success; this avoids silent RLS no-ops being shown as successful deletions.
+- Keep TP meters in the single Grey Mtr column of main summaries and Register totals; shared report tables keep screen and exports consistent.

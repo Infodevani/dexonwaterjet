@@ -9,10 +9,9 @@ export function buildReports(entries: Entry[], from: string, to: string): Table[
   entries = entries.map(e => ({ ...e, ...splitDefect(e.quality, e.defect) }));
   const period = `${dmy(from)} to ${dmy(to)}`;
   const simple = (name: string, by: "day" | "machine" | "quality", label: string): Table => ({
-    name, title: `${name} (${period})`, head: [label, "Lots", "Grey Mtr", "TP Mtr"],
-    body: summarise(entries, by).map((s) => [by === "day" ? dmy(s.key) : s.key, s.lots, s.meters,
-      summarise(entries.filter((e) => e.defect), by).find((d) => d.key.toLowerCase() === s.key.toLowerCase())?.meters ?? 0]),
-    foot: ["TOTAL", entries.length, sum(entries), sum(entries.filter((e) => e.defect))],
+    name, title: `${name} (${period})`, head: [label, "Lots", "Grey Mtr"],
+    body: summarise(entries, by).map((s) => [by === "day" ? dmy(s.key) : s.key, s.lots, s.meters]),
+    foot: ["TOTAL", entries.length, sum(entries)],
   });
 
   const qualities = summarise(entries, "quality").map((s) => s.key);
@@ -32,7 +31,7 @@ export function buildReports(entries: Entry[], from: string, to: string): Table[
     name: "Register", title: `Production register (${period})`,
     head: ["Date", "Lot No", "Machine No", "Grey Mtr", "Quality", "Defect", "Grade"],
     body: entries.map((e) => [dmy(e.production_date), e.lot_no, e.machine_no, Number(e.gray_meters), e.quality, e.defect, e.mark]),
-    foot: ["TOTAL", `${entries.length} lots`, "", sum(entries), "", `TP ${sum(tp)}`, ""],
+    foot: ["TOTAL", `${entries.length} lots`, "", sum(entries), "", "", ""],
   };
   const share = (part: number, whole: number) => (whole ? `${round((part / whole) * 100)}%` : "-");
   const defects: Table = {
