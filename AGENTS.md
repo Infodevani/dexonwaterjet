@@ -36,3 +36,4 @@ use the editor.
 - Preserve the original Gateway photo model and register-reading prompt through the typed SDK, with server-side caller checks.
 - Replace synthetic name/PIN identities with verified email accounts; preserve original user mappings only after a supplied export can be matched unambiguously.
 - Require explicit date confirmation in the entry screen and normalize TP out of quality on manual entry, correction, saving and reporting; this keeps imports and edits consistent.
+- Change the date search param from the authenticated layout with an unscoped navigate and `to: '.'`; the layout's own navigate resolves to `/` and bounces through sign-in, wiping the entry draft.
