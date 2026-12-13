@@ -1,0 +1,2 @@
+import { createFileRoute } from '@tanstack/react-router';
+export const Route=createFileRoute('/_authenticated/entry')({head:()=>({meta:[{title:'Production Entry | Waterjet Production'},{name:'description',content:'Read register photos, import Excel, and record waterjet production.'},{property:'og:title',content:'Waterjet Production Entry'},{property:'og:description',content:'Read and review daily production lots.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:()=>null});

@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "React/Vite application",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Port entry, reports, staff screens to TanStack"
+  },
+  {
+    "capability": "schema",
+    "source": "profiles and production_entries migrations",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Create protected Cloud schema and separate roles"
+  },
+  {
+    "capability": "records",
+    "source": "No bundled export",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Supply production table CSV or JSON"
+  },
+  {
+    "capability": "auth identities",
+    "source": "Name/PIN with synthetic emails; no user export",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Supply users with real emails and original IDs"
+  },
+  {
+    "capability": "authorization",
+    "source": "Owner/supervisor/operator/pending RLS",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Recreate server-enforced permissions"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Local photo preprocessing, no persistent file store",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Verify photo upload and rotation"
+  },
+  {
+    "capability": "external providers",
+    "source": "Lovable AI photo reading",
+    "outcome": "preserve",
+    "status": "in_progress",
+    "next_action": "Port using Gateway SDK"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "manage-users setup/status; extract-register authenticated",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Replace internal invocation paths"
+  },
+  {
+    "capability": "callbacks",
+    "source": "None detected in call sites",
+    "outcome": "none",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "webhooks",
+    "source": "None detected in call sites",
+    "outcome": "none",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "schedules",
+    "source": "None detected in call sites",
+    "outcome": "none",
+    "status": "verified",
+    "next_action": ""
+  },
+  {
+    "capability": "secrets",
+    "source": "Gateway managed credential only; source database credentials replaced",
+    "outcome": "migrate",
+    "status": "in_progress",
+    "next_action": "Verify Gateway setup"
+  },
+  {
+    "capability": "cutover",
+    "source": "No external caller URLs found",
+    "outcome": "migrate",
+    "status": "pending",
+    "next_action": "Publish after records and auth verification"
+  },
+  {
+    "capability": "verification",
+    "source": "Logic tests, CRUD, exports, photo reading, roles",
+    "outcome": "verify",
+    "status": "in_progress",
+    "next_action": "Run tests and browser checks"
+  }
+]

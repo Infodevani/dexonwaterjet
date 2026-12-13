@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Waterjet migration
+- Use TanStack file routes and the authenticated layout for production pages; preserve draft entry rows in the layout across report navigation.
+- Keep production calculations and Excel/PDF helpers in src/lib and business screens in src/components/waterjet; imported Vite bootstrap files are not used.
+- Use protected public.user_roles for staff permissions and RLS for production access; never place roles on profiles or client storage.
+- Preserve the original Gateway photo model and register-reading prompt through the typed SDK, with server-side caller checks.
+- Replace synthetic name/PIN identities with verified email accounts; preserve original user mappings only after a supplied export can be matched unambiguously.
